@@ -8,7 +8,7 @@ This document describes the GPU runner configurations for FlashInfer CI.
 |-------------|-----|--------------|-----|--------------|--------|
 | gpu-g4dn.yaml | T4 | g4dn.xlarge | SM75 | Turing | gpu, nvidia, t4, sm75, turing |
 | gpu-g5.yaml | A10G | g5.xlarge | SM86 | Ampere | gpu, nvidia, a10g, sm86, ampere |
-| gpu-g7e-ondemand.yaml | RTX PRO 6000 | g7e.4xlarge, g7e.8xlarge | SM120 | Blackwell | gpu, nvidia, rtx-pro-6000, sm120, blackwell |
+| g7e-runners.tf (us-east-2) | RTX PRO 6000 | g7e.4xlarge, g7e.8xlarge | SM120 | Blackwell | gpu, nvidia, rtx-pro-6000, sm120, blackwell |
 
 ## Planned GPU Runners
 
@@ -129,7 +129,11 @@ terraform apply
 - On-demand only: full-suite jobs run for hours, so spot interruption is costly
 - g7e.2xlarge (64 GiB host memory) is too small for the host-memory-heavy tests
 - Uses the Deep Learning Base OSS Nvidia Driver AMI (Ubuntu 24.04), which supports G7e
-- On-demand pricing: ~$4.00/hr (4xlarge), ~$5.27/hr (8xlarge) (us-west-2)
+- On-demand pricing: ~$4.00/hr (4xlarge), ~$5.27/hr (8xlarge)
+- Launched in us-east-2 by its own scale-up Lambda (`g7e-runners.tf`), since
+  us-west-2 has had no g7e capacity for days at a time. One ephemeral runner per
+  instance; the instance terminates itself after the job, after 30 idle minutes,
+  or after 10 hours.
 
 ### P4d (A100) - Planned
 - 40GB or 80GB GPU memory
