@@ -60,10 +60,11 @@ resource "aws_cloudwatch_event_target" "p4d_sqs" {
 
   input_transformer {
     input_paths = {
-      id              = "$.detail.id"
-      repositoryName  = "$.detail.repositoryName"
-      repositoryOwner = "$.detail.repositoryOwner"
-      installationId  = "$.detail.installationId"
+      # The webhook publishes the raw GitHub workflow_job payload as the detail.
+      id              = "$.detail.workflow_job.id"
+      repositoryName  = "$.detail.repository.name"
+      repositoryOwner = "$.detail.repository.owner.login"
+      installationId  = "$.detail.installation.id"
     }
     input_template = <<EOF
 {
