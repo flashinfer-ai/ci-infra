@@ -39,7 +39,7 @@ locals {
   # One /24 per AZ starting at .101, matching the home-region VPC layout.
   public_subnets = [for i, az in local.azs : cidrsubnet(var.vpc_cidr, 8, 101 + i)]
 
-  runner_name = "${var.environment}-cb-runner-${var.short_code}"
+  runner_name = coalesce(var.name, "${var.environment}-cb-runner-${var.short_code}")
   lt_name     = "${var.environment}-${var.runner_key}-${var.short_code}"
 
   common_tags = {
@@ -84,7 +84,7 @@ data "aws_ami" "runner" {
 
 resource "aws_security_group" "cb_runner" {
   name        = "${local.runner_name}-sg"
-  description = "Security group for ${data.aws_region.current.region} ${upper(var.gpu_type)} CB runner instances"
+  description = "Security group for ${data.aws_region.current.region} ${upper(var.gpu_type)} ${var.pool_description} runner instances"
   vpc_id      = module.vpc.vpc_id
 
   egress {
@@ -181,13 +181,16 @@ resource "aws_iam_role_policy" "cb_runner" {
   })
 }
 
-# No instance_type here: the cb-scale-up Lambda sets it at RunInstances time so
-# one template can serve whatever the active Capacity Block holds.
+# No instance_type here: the scale-up Lambda sets it at RunInstances time so
+# one template can serve whatever the active Capacity Block holds, or each
+# size an on-demand pool falls back across.
 resource "aws_launch_template" "cb_runner" {
   name        = "${local.lt_name}-launch-template"
-  description = "Launch template for ${data.aws_region.current.region} ${upper(var.gpu_type)} CB runners"
+  description = "Launch template for ${data.aws_region.current.region} ${upper(var.gpu_type)} ${var.pool_description} runners"
 
   image_id = data.aws_ami.runner.id
+
+  instance_initiated_shutdown_behavior = var.instance_initiated_shutdown_behavior
 
   iam_instance_profile {
     name = aws_iam_instance_profile.cb_runner.name
@@ -196,7 +199,7 @@ resource "aws_launch_template" "cb_runner" {
   vpc_security_group_ids = [aws_security_group.cb_runner.id]
 
   block_device_mappings {
-    device_name = "/dev/xvda"
+    device_name = var.root_device_name
     ebs {
       volume_size           = var.root_volume_size
       volume_type           = "gp3"

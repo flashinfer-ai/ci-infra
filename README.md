@@ -73,7 +73,7 @@ All runners are registered at the organization level and available to all reposi
 | CPU ARM64 | - | `[self-hosted, linux, arm64, cpu, on-demand]` | r6g/r7g/r8g (16xlarge), m6g/m7g (24xlarge) |
 | GPU T4 | SM75 | `[self-hosted, linux, x64, gpu, sm75, on-demand]` | g4dn (2xlarge, 4xlarge, 8xlarge) |
 | GPU A10G | SM86 | `[self-hosted, linux, x64, gpu, sm86, on-demand]` | g5 (2xlarge, 4xlarge, 8xlarge) |
-| GPU RTX PRO 6000 | SM120 | `[self-hosted, linux, x64, gpu, sm120, on-demand]` | g7e (4xlarge, 8xlarge) |
+| GPU RTX PRO 6000 | SM120 | `[self-hosted, linux, x64, gpu, rtx-pro-6000, on-demand]` (or `sm120`) | g7e (4xlarge, 8xlarge), **us-east-2** |
 
 **Multi-GPU Spot Runners** (4 runners per instance: 4x 2-GPU):
 
@@ -91,6 +91,11 @@ All runners are registered at the organization level and available to all reposi
 Each 8-GPU node is split into runners of `gpus_per_runner` consecutive GPUs, so
 H100 and B200 nodes give 2 runners (GPUs 0-3, 4-7) and A100 nodes give 4 (0-1,
 2-3, 4-5, 6-7).
+
+The RTX PRO 6000 pool launches in us-east-2, not the home region, because
+us-west-2 has gone days without g7e capacity. Its instances each run one
+ephemeral runner and terminate themselves after the job (or after 30 idle
+minutes, or 10 hours at most); see `terraform/g7e-runners.tf`.
 
 See `terraform/templates/runner-configs/*.yaml` for the full list of instance types.
 

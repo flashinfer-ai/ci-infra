@@ -56,3 +56,30 @@ variable "root_volume_size" {
   type        = number
   default     = 500
 }
+
+# The inputs below let on-demand pools (g7e-runners.tf) reuse this substrate.
+# Their defaults reproduce the capacity-block launch templates exactly.
+
+variable "name" {
+  description = "Base name for the SG, IAM role and instance profile. Defaults to <environment>-cb-runner-<short_code>."
+  type        = string
+  default     = null
+}
+
+variable "pool_description" {
+  description = "Pool label used in resource descriptions, e.g. CB or on-demand"
+  type        = string
+  default     = "CB"
+}
+
+variable "root_device_name" {
+  description = "Device name for the root volume mapping. Must match the AMI's root device to resize it."
+  type        = string
+  default     = "/dev/xvda"
+}
+
+variable "instance_initiated_shutdown_behavior" {
+  description = "What an OS-level shutdown does (stop or terminate). null keeps the EC2 default (stop)."
+  type        = string
+  default     = null
+}

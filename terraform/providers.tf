@@ -60,3 +60,17 @@ provider "aws" {
     }
   }
 }
+
+# On-demand RTX PRO 6000 (g7e) runners, see g7e-runners.tf. us-west-2 has gone
+# days without g7e capacity; us-east-2 has had plenty.
+provider "aws" {
+  alias  = "use2"
+  region = "us-east-2"
+
+  default_tags {
+    tags = {
+      Project   = "FlashInfer-CI"
+      ManagedBy = "Terraform"
+    }
+  }
+}
