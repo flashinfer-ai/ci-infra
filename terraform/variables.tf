@@ -79,12 +79,19 @@ variable "cb_secondary_regions" {
       runner_key = "gpu-p5-cb"
       azs        = null
     }
+    "eu-west-2" = {
+      enabled    = true
+      short_code = "euw2"
+      vpc_cidr   = "10.6.0.0/16"
+      runner_key = "gpu-p5-cb"
+      azs        = null
+    }
   }
 
   validation {
     condition = alltrue([
-      for r in ["us-east-1", "us-west-1", "eu-north-1", "ap-northeast-1"] : contains(keys(var.cb_secondary_regions), r)
+      for r in ["us-east-1", "us-west-1", "eu-north-1", "ap-northeast-1", "eu-west-2"] : contains(keys(var.cb_secondary_regions), r)
     ])
-    error_message = "cb_secondary_regions must keep an entry for every region with a provider alias (us-east-1, us-west-1, eu-north-1, ap-northeast-1). Set enabled = false to turn one off instead of removing it."
+    error_message = "cb_secondary_regions must keep an entry for every region with a provider alias (us-east-1, us-west-1, eu-north-1, ap-northeast-1, eu-west-2). Set enabled = false to turn one off instead of removing it."
   }
 }
